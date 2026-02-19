@@ -1,0 +1,289 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Profile | Teacher</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(
+                rgba(0,0,0,0.45),
+                rgba(0,0,0,0.45)
+            ),
+            url("{% static 'images/user.jpg' %}") center/cover no-repeat;
+        }
+
+        .profile-img-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.profile-img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid #0d6efd;
+    margin-bottom: 8px;
+    background-color: #f8f9fa;
+}
+
+.file-input {
+    width: 220px;
+    font-size: 13px;
+}
+
+
+
+        /* Sidebar */
+        .sidebar {
+            background: #0d6efd;
+            min-height: 100vh;
+            padding-top: 20px;
+        }
+
+        .sidebar h4 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .sidebar a {
+            color: #fff;
+            padding: 12px 20px;
+            display: block;
+            text-decoration: none;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(255,255,255,0.2);
+            border-left: 4px solid #fff;
+        }
+
+        /* Top bar */
+        .topbar {
+            background: #ffffff;
+            padding: 12px 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        /* Card */
+        .edit-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 35px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+        }
+
+        .edit-card h3 {
+            text-align: center;
+            color: #0d6efd;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar d-none d-md-block">
+            <h4>Teacher Panel</h4>
+
+            <a href="{% url 'th_profile' %}">
+                <i class="bi bi-person-circle me-2"></i> View Profile
+            </a>
+
+            <a href="{% url 'th_edit' %}" class="active">
+                <i class="bi bi-pencil-square me-2"></i> Edit Profile
+            </a>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 p-0">
+
+            <!-- Top Bar -->
+            <div class="topbar d-flex justify-content-end">
+                <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+
+            <!-- Edit Form -->
+            <div class="container py-4">
+                <div class="row justify-content-center">
+                    <div class="col-md-10 col-lg-6">
+
+                        <!-- Messages -->
+<div class="container mt-3">
+    {% for message in messages %}
+        <div class="alert alert-danger w-50 mx-auto text-center">
+            {{ message }}
+        </div>
+    {% endfor %}
+</div>
+
+    
+
+                        <div class="edit-card">
+                            <h3>Update Details</h3>
+
+                            <form method="post" enctype="multipart/form-data" onsubmit="return validateForm()">
+                                {% csrf_token %}
+
+                                <div class="mb-3">
+                                    <label class="form-label">First Name</label>
+                                    <input type="text" id="fname" name="first_name" class="form-control" value="{{ teacher.user.first_name }}" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Last Name</label>
+                                    <input type="text" id="lname" name="last_name" class="form-control" value="{{ teacher.user.last_name }}" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Username</label>
+                                    <input type="text" id="username" name="username" class="form-control" value="{{ teacher.user.username }}" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Address</label>
+                                    <textarea id="address" name="address" class="form-control" rows="2">{{ teacher.address }}</textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Age</label>
+                                    <input type="number" id="age" name="age" class="form-control" value="{{ teacher.age }}" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Email Address</label>
+                                    <input type="email" id="email" name="email" class="form-control" value="{{ teacher.user.email }}" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Contact Number</label>
+                                    <input type="text" id="contact" name="contact" class="form-control" value="{{ teacher.contact }}" required>
+                                </div>
+
+                              <div class="mb-3">
+    <label class="form-label">Course</label>
+    <select id="course" name="course" class="form-select" required>
+        {% for c in courses %}
+            <option value="{{ c.id }}"
+                {% if c == teacher.Course %}selected{% endif %}>
+                {{ c.course_name }}
+            </option>
+        {% endfor %}
+    </select>
+</div>
+
+
+                                 
+                               <div class="profile-img-wrapper">
+                               {% if teacher.img %}
+                                <img src="{{ teacher.img.url }}" class="profile-img" alt="Profile Image">
+                                {% else %}
+                                <img src="{% static 'images/default_user.png' %}" class="profile-img" alt="Default Image">
+                                {% endif %}
+
+                                <input type="file" name="img" class="form-control file-input">
+
+                                </div>
+
+
+
+                                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                                    Update
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+
+     // Add event listener for real-time validation
+    contact.addEventListener("input",validateContact);
+    // Add event listeners for real-time validation
+    username.addEventListener("input",validateUsername);
+    email.addEventListener("input",validateEmail);
+    password.addEventListener("input",validatePassword);
+
+    // Mobile number validation function
+    function validateContact(){
+        contact = /^[6-9][0-9]{9}$/;
+        if (!contact.test(contact.value)) {
+            contactError.textContent = "mobile number must be 10 digits and start with 6-9";
+        }
+        else{
+            contactError.textContent = "";
+        }
+    }
+
+    // validate finctions
+    function validateUsername(){
+        if (username.value.length < 3){
+            usernameError.textContent = "username must be at least 3 characters.";
+        }else {
+            usernameError.textContent = "";
+        }
+        }
+
+        function validatePassword(){
+            if (password.value.length < 3) {
+                passwordError.textContent = "Password must be at least 3 characters.";
+            } else {
+                passwordError.textContent ="";
+            }
+
+        }
+
+         function validateEmail() {
+            emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(email.value)){
+                emailError.textContent = "please enter a valid email address.";
+                } else {
+                    emailError.textContent ="";
+                }
+         }
+
+
+        //  prevent forms submissions if validation fails
+        document.getElementById("simpleForm").addEventListener("submit", function (event) {
+            if (username.value.length < 3 ||password.value.length < 6||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)|| mobile.value.length !== 10 || /^[6-9][0-9]$/.test(mobileInput.value)) {
+                event.preventDefault();
+                alert("please fix the errors before submitting the form.");
+
+            }
+        });
+
+
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

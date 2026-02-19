@@ -1,0 +1,257 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Student | Admin Panel</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(
+                rgba(0,0,0,0.6),
+                rgba(0,0,0,0.6)
+            ),
+            url("{% static 'images/college.jpg' %}") center/cover no-repeat;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            min-height: 100vh;
+            background-color: #0d6efd;
+        }
+
+        .sidebar h4 {
+            padding: 20px;
+            color: #fff;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .sidebar a {
+            color: #fff;
+            padding: 12px 20px;
+            display: block;
+            text-decoration: none;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background-color: rgba(255,255,255,0.15);
+        }
+
+        /* Top bar */
+        .topbar {
+            background: #ffffff;
+            padding: 12px 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        /* Card */
+        .form-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 35px;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+        }
+
+        .form-card h3 {
+            text-align: center;
+            color: #0d6efd;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .form-control {
+            height: 45px;
+        }
+
+        @media (max-width: 768px) {
+            .form-card {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar p-0">
+            <h4>Admin Panel</h4>
+
+            <a href="{% url 'add_course' %}">
+                <i class="bi bi-book-fill me-2"></i> Add Course
+            </a>
+
+            <a href="{% url 'add_student' %}" class="active">
+                <i class="bi bi-person-plus-fill me-2"></i> Add Student
+            </a>
+
+            <a href="{% url 'showth_details' %}">
+                <i class="bi bi-person-video3 me-2"></i> Show Teachers
+            </a>
+
+            <a href="{% url 'showstd_details' %}">
+                <i class="bi bi-people-fill me-2"></i> Show Students
+            </a>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 p-0">
+
+            <!-- Top Bar -->
+            <div class="topbar d-flex justify-content-end">
+                <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+
+            <!-- Content -->
+            <div class="container py-5">
+                <div class="row justify-content-center">
+                    <div class="col-md-9 col-lg-6">
+
+                        {% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-success text-center">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+
+                        <div class="form-card">
+                            <h3>Add Student Details</h3>
+
+                            <!-- Error Message -->
+                            <div id="errorMsg" class="alert alert-danger d-none text-center"></div>
+
+                            <form method="POST" action="{% url 'add_studentdb' %}" onsubmit="return validateStudent()">
+                                {% csrf_token %}
+
+                                <div class="mb-3">
+                                    <label class="form-label">Full Name</label>
+                                    <input type="text" id="name" name="full_name"
+                                           class="form-control"
+                                           placeholder="Enter full name" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Address</label>
+                                    <input type="text" id="address" name="address"
+                                           class="form-control"
+                                           placeholder="Enter address" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Age</label>
+                                    <input type="number" id="age" name="age"
+                                           class="form-control"
+                                           placeholder="Enter age" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Joining Date</label>
+                                    <input type="date" id="jdate" name="jdate" required
+                                           class="form-control">
+                                </div>
+
+                                <div class="mb-4">
+                                    <label class="form-label">Course</label>
+                                    <select class="form-control" id="course" name="sel" required>
+                                        <option value="">-- Select Course --</option>
+                                        {% for c in course %}
+                                            <option value="{{ c.id }}">
+                                                {{ c.course_name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary w-100">
+                                    Add Student
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+     // Add event listener for real-time validation
+    contact.addEventListener("input",validateContact);
+    // Add event listeners for real-time validation
+    username.addEventListener("input",validateUsername);
+    email.addEventListener("input",validateEmail);
+    password.addEventListener("input",validatePassword);
+
+    // Mobile number validation function
+    function validateContact(){
+        contact = /^[6-9][0-9]{9}$/;
+        if (!contact.test(contact.value)) {
+            contactError.textContent = "mobile number must be 10 digits and start with 6-9";
+        }
+        else{
+            contactError.textContent = "";
+        }
+    }
+
+    // validate finctions
+    function validateUsername(){
+        if (username.value.length < 3){
+            usernameError.textContent = "username must be at least 3 characters.";
+        }else {
+            usernameError.textContent = "";
+        }
+        }
+
+        function validatePassword(){
+            if (password.value.length < 3) {
+                passwordError.textContent = "Password must be at least 3 characters.";
+            } else {
+                passwordError.textContent ="";
+            }
+
+        }
+
+         function validateEmail() {
+            emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(email.value)){
+                emailError.textContent = "please enter a valid email address.";
+                } else {
+                    emailError.textContent ="";
+                }
+         }
+
+
+        //  prevent forms submissions if validation fails
+        document.getElementById("simpleForm").addEventListener("submit", function (event) {
+            if (username.value.length < 3 ||password.value.length < 6||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)|| mobile.value.length !== 10 || /^[6-9][0-9]$/.test(mobileInput.value)) {
+                event.preventDefault();
+                alert("please fix the errors before submitting the form.");
+
+            }
+        });
+
+
+</script>
+
+</body>
+</html>
